@@ -58,10 +58,25 @@ add_executable(ff-logos
     fastfetch-logos/src/main.cpp
 )
 
-target_include_directories(cash_term PRIVATE fastfetch-logos/src)
+target_include_directories(ff-logos PRIVATE fastfetch-logos/src)
 target_link_libraries(ff-logos PRIVATE ${CURSES_LIBRARIES})
 target_include_directories(ff-logos PRIVATE ${CURSES_INCLUDE_DIRS})
 
 set_target_properties(ff-logos PROPERTIES
     RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/fastfetch-logos/bin"
+)
+
+
+# --- timer ---------------------------------------------------------------
+add_executable(timer
+    timer/src/main.cpp
+    timer/src/lib/lib.cpp
+)
+
+target_include_directories(timer PRIVATE timer/src)
+target_link_libraries(timer PRIVATE ${CURSES_LIBRARIES})
+target_include_directories(timer PRIVATE ${CURSES_INCLUDE_DIRS})
+
+set_target_properties(timer PROPERTIES
+    RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/timer/bin"
 )
