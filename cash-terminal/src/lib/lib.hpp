@@ -114,7 +114,7 @@ struct App {
     string rootDir;
     string dataDir;
     string receiptsDir;
-    string storeName = "ДЕЛЬТА МАРКЕТ";
+    string storeName = "NEGRITOS МАРКЕТ";
     string cashier = "ADMIN";
     string shiftLabel;
 

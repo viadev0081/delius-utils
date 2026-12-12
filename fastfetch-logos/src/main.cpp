@@ -216,10 +216,10 @@ int main()
     keypad(stdscr, TRUE);
     curs_set(0);
 
-    int starty = (LINES - HEIGHT) / 2;
-    int startx = (COLS - WIDTH) / 2;
+    int max_x, max_y;
+    getmaxyx(stdscr, max_y, max_x);
 
-    WINDOW * win = newwin(HEIGHT, WIDTH, starty, startx);
+    WINDOW * win = newwin(max_y, max_x, 0, 0);
     if (win == nullptr) {
         endwin();
         return 1;
