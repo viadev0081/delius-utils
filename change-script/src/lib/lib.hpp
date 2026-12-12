@@ -1,6 +1,8 @@
 #ifndef CHANGE_SCRIPT_LIB_HPP
 #define CHANGE_SCRIPT_LIB_HPP
 
+#pragma once
+
 #if __has_include(<ncursesw/ncurses.h>)
     #include <ncursesw/ncurses.h>
 #else
@@ -9,15 +11,18 @@
 
 #include <algorithm>
 #include <cctype>
+#include <climits>
 #include <clocale>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <ctime>
 #include <cwchar>
+#include <cwctype>
 #include <filesystem>
+#include <fstream>
 #include <string>
 #include <sys/stat.h>
-#include <sys/wait.h>
 #include <unistd.h>
 #include <utility>
 #include <vector>
@@ -53,40 +58,66 @@ struct App {
     string message;
 };
 
-namespace change_script_lib {
+namespace utf8_helpers {
     int utf8Len(unsigned char c);
 
     int charWidth(
-        const string &s, 
-        size_t i, 
+        const string &s,
+        size_t i,
         int len
     );
 
     int textWidth(const string &s);
     string fitText(const string &s, int width);
-    string stripAnsi(const string &in);
-    
+    string padRight(const string &s, int width);
+    string padLeft(const string &s, int width);
+    string twoCols(
+        const string &left,
+        const string &right,
+        int width
+    );
+
+    string repeatText(
+        const string &unit,
+        int count
+    );
+
+    string codepointToUtf8(unsigned int cp);
+    void popUtf8(string &s);
+    string trim(const string &s);
+    string lowerText(const string &s);
+
+    bool containsText(
+        const string &haystack,
+        const string &needle
+    );
+
     void wrapLine(
-        const string &line, 
-        int width, 
+        const string &line,
+        int width,
         vector<string> &out
     );
 
+   string stripAnsi(const string &in);
+}
+
+
+namespace change_script_lib {
     bool hasScriptExtension(const string &name);
     bool skipDirectory(const fs::path &p, bool includeHidden);
- 
+
     vector<Script> findScripts(
-        const string &home, 
+        const string &home,
         bool includeHidden
     );
 
     string shellQuote(const string &s);
     string lowerExtension(const string &path);
     string buildExecCommand(const string &path);
-    
+
     void captureOutput(
-        const string &cmd, 
-        vector<string> &lines, 
+        const string &cmd,
+        vector<string> &lines,
         string &result
     );
 
@@ -102,9 +133,9 @@ namespace change_script_lib {
     void moveSelection(App &a, int delta);
     void runSelected(App &a);
     void rescan(App &a);
-    
+
     void printList(
-        const string &home, 
+        const string &home,
         bool includeHidden
     );
 }

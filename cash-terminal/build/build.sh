@@ -1,8 +1,9 @@
 #!/usr/bin/bash
 
 SOURCES=(
-    src/cash_term.cpp
+    src/main.cpp
     src/lib/lib.cpp
+    src/lib/utf8-helpers.cpp
 )
 
 CXX_FLAGS=(
@@ -10,6 +11,7 @@ CXX_FLAGS=(
     -O2
     -Wall
     -Wextra
+    -Isrc/lib/lib.hpp
 )
 
 function build {

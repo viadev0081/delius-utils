@@ -1,15 +1,17 @@
 #!/usr/bin/bash
 
 SOURCES=(
-    src/chscript.cpp
+    src/main.cpp
     src/lib/lib.cpp
+    src/lib/utf8-helpers.cpp
 )
 
 CXX_FLAGS=(
     -std=c++17
     -O2
-    -Wall 
+    -Wall
     -Wextra
+    -Isrc/lib/lib.hpp
 )
 
 function build {

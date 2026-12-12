@@ -20,12 +20,18 @@ find_package(Curses REQUIRED)
 
 # --- change-script ----------------------------------------------------------
 add_executable(cs
-    change-script/src/chscript.cpp
+    change-script/src/main.cpp
+    change-script/src/lib/utf8-helpers.cpp
     change-script/src/lib/lib.cpp
 )
-target_include_directories(cs PRIVATE change-script/src)
+
+target_include_directories(cs PRIVATE
+    change-script/src
+    change-script/src/lib/
+    ${CURSES_INCLUDE_DIRS}
+)
+
 target_link_libraries(cs PRIVATE ${CURSES_LIBRARIES})
-target_include_directories(cs PRIVATE ${CURSES_INCLUDE_DIRS})
 
 set_target_properties(cs PROPERTIES
     RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/change-script/bin"
@@ -33,13 +39,18 @@ set_target_properties(cs PROPERTIES
 
 # --- cash-terminal ----------------------------------------------------------
 add_executable(cash_term
-    cash-terminal/src/cash_term.cpp
+    cash-terminal/src/main.cpp
+    cash-terminal/src/lib/utf8-helpers.cpp
     cash-terminal/src/lib/lib.cpp
 )
 
-target_include_directories(cash_term PRIVATE cash-terminal/src)
+target_include_directories(cash_term PRIVATE
+    cash-terminal/src
+    cash-terminal/src/lib
+    ${CURSES_INCLUDE_DIRS}
+)
+
 target_link_libraries(cash_term PRIVATE ${CURSES_LIBRARIES})
-target_include_directories(cash_term PRIVATE ${CURSES_INCLUDE_DIRS})
 
 set_target_properties(cash_term PROPERTIES
     RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/cash-terminal/bin"

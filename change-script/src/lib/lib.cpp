@@ -1,206 +1,8 @@
 #include "./lib.hpp"
 
-// ---------------------------------------------------------------------------
-// Small UTF-8 helpers: we count terminal cells instead of bytes so that
-// Cyrillic / other multibyte text is not cut in the middle of a character.
-// ---------------------------------------------------------------------------
+using namespace utf8_helpers;
 
 namespace change_script_lib {
-    int utf8Len(unsigned char c)
-    {
-        if (c < 0x80) {
-            return 1;
-        }
-        
-        if ((c >> 5) == 0x06) {
-            return 2;
-        }
-
-        if ((c >> 4) == 0x0E) {
-            return 3;
-        }
-
-        if ((c >> 3) == 0x1E) {
-            return 4;
-        }
-
-        return 1;
-    }
-
-    int charWidth(
-            const string &s, 
-            size_t i, 
-            int len
-    ) {   
-        wchar_t wc = 0;
-        mbstate_t st;
-        memset(&st, 0, sizeof(st));
-        size_t n = mbrtowc(&wc, s.c_str() + i, len, &st);
-        
-        if (n == (size_t)-1 || n == (size_t)-2) {
-            return 1;
-        }
-        
-        int w = wcwidth(wc);
-        return w < 0 ? 1 : w;
-    }
-
-    int textWidth(const string &s)
-    {
-        int width = 0;
-        for (size_t i = 0; i < s.size();) {
-            int len = utf8Len((unsigned char)s[i]);
-            
-            if (i + len > s.size()) {
-                len = 1;
-            }
-
-            width += charWidth(s, i, len);
-            i += len;
-        }
-        return width;
-    }
-
-    // Cut a string so that it occupies at most `width` terminal cells.
-    string fitText(const string &s, int width)
-    {
-        if (width <= 0) {
-            return "";
-        }
-
-        string out;
-        int col = 0;
-        for (size_t i = 0; i < s.size();) {
-            int len = utf8Len((unsigned char)s[i]);
-            
-            if (i + len > s.size()) {
-                len = 1;
-            }
-
-            int w = charWidth(s, i, len);
-            
-            if (col + w > width) {
-                break;
-            }
-
-            out.append(s, i, len);
-            col += w;
-            i += len;
-        }
-        return out;
-    }
-
-    // Remove ANSI escape sequences (colors, cursor movement, OSC titles) and
-    // stray control characters, so the output stays readable inside ncurses.
-    string stripAnsi(const string &in)
-    {
-        string out;
-        out.reserve(in.size());
-        for (size_t i = 0; i < in.size();) {
-            unsigned char c = (unsigned char)in[i];
-            if (c == 0x1b && i + 1 < in.size()) {
-                char n = in[i + 1];
-                if (n == '[') {                       // CSI ... final byte
-                    i += 2;
-                    while (i < in.size()) {
-                        unsigned char f = (unsigned char)in[i++];
-                        if (f >= 0x40 && f <= 0x7e) {
-                            break;
-                        }
-                    }
-                    continue;
-                }
-                if (n == ']') {                       // OSC ... BEL or ESC '\'
-                    i += 2;
-                    while (i < in.size()) {
-                        if (in[i] == '\a') { 
-                            ++i; 
-                            break; 
-                        }
-                        
-                        if (in[i] == 0x1b && i + 1 < in.size() && in[i + 1] == '\\') {
-                            i += 2;
-                            break;
-                        }
-                        ++i;
-                    }
-                    continue;
-                }
-                i += 2;                               // other two-byte escape
-                continue;
-            }
-            if (c == '\t') {
-                out.push_back('\t');
-                ++i;
-                continue;
-            }
-            if (c < 0x20 || c == 0x7f) {              // drop control chars
-                ++i;
-                continue;
-            }
-            out.push_back((char)c);
-            ++i;
-        }
-        return out;
-    }
-
-    // Wrap one logical line into pieces that fit `width` cells. Tabs are expanded
-    // to 8-column stops and wide characters are kept intact.
-    void wrapLine(
-        const string &line, 
-        int width, 
-        vector<string> &out
-    ) {
-        if (width < 1) width = 1;
-        string cur;
-        int col = 0;
-        auto flush = [&]() {
-            out.push_back(cur);
-            cur.clear();
-            col = 0;
-        };
-
-        for (size_t i = 0; i < line.size();) {
-            unsigned char c = (unsigned char)line[i];
-            if (c == '\t') {
-                int spaces = 8 - (col % 8);
-                while (spaces-- > 0) {
- 
-                    if (col >= width) {
-                        flush();
-                    }
-
-                    cur.push_back(' ');
-                    ++col;
-                }
-                ++i;
-                continue;
-            }
-
-            int len = utf8Len(c);
-        
-            if (i + len > line.size()) {
-                len = 1;
-            }
-
-            int w = charWidth(line, i, len);
-        
-            if (w < 1) {
-                w = 1;
-            }
-
-            if (col > 0 && col + w > width) {
-                flush();
-            }
-
-            cur.append(line, i, len);
-            col += w;
-            i += len;
-        }
-        
-        out.push_back(cur);
-    }
-
     // ---------------------------------------------------------------------------
     // Filesystem scanning
     // ---------------------------------------------------------------------------
@@ -210,7 +12,7 @@ namespace change_script_lib {
             size_t n = strlen(ext);
             return name.size() >= n && name.compare(name.size() - n, n, ext) == 0;
         };
-    
+
         return endsWith(".sh") || endsWith(".bash") || endsWith(".zsh") ||
               endsWith(".zhs") || endsWith(".fish");
     }
@@ -226,7 +28,7 @@ namespace change_script_lib {
 
         for (const char *j : junk) {
             if (name == j) {
-                return true; 
+                return true;
             }
         }
 
@@ -248,21 +50,21 @@ namespace change_script_lib {
     }
 
     vector<Script> findScripts(
-        const string &home, 
+        const string &home,
         bool includeHidden
     ) {
         vector<Script> found;
         error_code ec;
 
         fs::recursive_directory_iterator it(
-            home, 
-            fs::directory_options::skip_permission_denied, 
+            home,
+            fs::directory_options::skip_permission_denied,
             ec
         );
 
         fs::recursive_directory_iterator end;
-    
-        if (ec) { 
+
+        if (ec) {
             return found;
         }
 
@@ -299,7 +101,7 @@ namespace change_script_lib {
             s.path = p.string();
             error_code relEc;
             fs::path rel = fs::relative(p, home, relEc);
-            
+
             if (!relEc && !rel.empty() && rel.native().compare(0, 2, "..") != 0) {
                 s.label = "~/" + rel.string();
             }
@@ -313,7 +115,7 @@ namespace change_script_lib {
         sort(found.begin(), found.end(), [](const Script &a, const Script &b) {
             return a.label < b.label;
         });
-        
+
         return found;
     }
 
@@ -355,11 +157,11 @@ namespace change_script_lib {
         }
 
         string ext = lowerExtension(path);
-    
+
         if (ext == ".sh" || ext == ".bash") {
             return "bash " + shellQuote(path);
         }
-    
+
         if (ext == ".zsh" || ext == ".zhs") {
             return "zsh " + shellQuote(path);
         }
@@ -374,8 +176,8 @@ namespace change_script_lib {
     // Read stdout+stderr of the command. Lines are cleaned and stored; the process
     // is always drained fully so pclose() cannot deadlock on a full pipe.
     void captureOutput(
-        const string &cmd, 
-        vector<string> &lines, 
+        const string &cmd,
+        vector<string> &lines,
         string &result
     ) {
         lines.clear();
@@ -439,10 +241,10 @@ namespace change_script_lib {
 
         if (WIFEXITED(status)) {
             result = "exit " + to_string(WEXITSTATUS(status));
-        } 
+        }
         else if (WIFSIGNALED(status)) {
             result = "signal " + to_string(WTERMSIG(status));
-        } 
+        }
         else {
             result = "finished";
         }
@@ -462,14 +264,14 @@ namespace change_script_lib {
     // ---------------------------------------------------------------------------
     void closeWindows(App &a)
     {
-        if (a.menuWin) { 
-            delwin(a.menuWin); 
-            a.menuWin = nullptr; 
+        if (a.menuWin) {
+            delwin(a.menuWin);
+            a.menuWin = nullptr;
         }
-        
-        if (a.outWin) { 
-            delwin(a.outWin);  
-            a.outWin = nullptr; 
+
+        if (a.outWin) {
+            delwin(a.outWin);
+            a.outWin = nullptr;
         }
     }
 
@@ -488,7 +290,7 @@ namespace change_script_lib {
 
         a.menuH = a.termH - 1;               // last row is the status bar
         a.menuW = a.termW * 2 / 5;
-    
+
         if (a.menuW < 24) {
             a.menuW = min(24, a.termW / 2);
         }
@@ -502,7 +304,7 @@ namespace change_script_lib {
 
         a.menuWin = newwin(a.menuH, a.menuW, 0, 0);
         a.outWin  = newwin(a.outH, a.outW, 0, a.menuW + 1);
-    
+
         keypad(a.menuWin, TRUE);
         keypad(a.outWin, TRUE);
 
@@ -517,7 +319,7 @@ namespace change_script_lib {
         }
 
         a.wrapped.clear();
-    
+
         for (const string &line : a.rawOut) {
             wrapLine(line, innerW, a.wrapped);
         }
@@ -529,7 +331,7 @@ namespace change_script_lib {
     {
         int listH = a.menuH - 2;
         int count = (int)a.scripts.size();
-    
+
         if (listH < 1) {
             listH = 1;
         }
@@ -543,7 +345,7 @@ namespace change_script_lib {
         }
 
         int maxScroll = max(0, count - listH);
-    
+
         if (a.selected < a.menuScroll) {
             a.menuScroll = a.selected;
         }
@@ -570,7 +372,7 @@ namespace change_script_lib {
         }
 
         box(a.menuWin, 0, 0);
-    
+
         if (!a.focusOutput) {
             wattroff(a.menuWin, A_BOLD);
         }
@@ -580,7 +382,7 @@ namespace change_script_lib {
 
         int listH = a.menuH - 2;
         int innerW = a.menuW - 2;
-    
+
         clampMenuScroll(a);
 
         for (int row = 0; row < listH; ++row) {
@@ -597,7 +399,7 @@ namespace change_script_lib {
             mvwhline(a.menuWin, 1 + row, 1, ' ', innerW);
             string text = " " + a.scripts[idx].label;
             mvwaddstr(
-                a.menuWin, 
+                a.menuWin,
                 1 + row, 1,
                 fitText(text, innerW).c_str()
             );
@@ -611,7 +413,7 @@ namespace change_script_lib {
     }
 
     void drawOutput(App &a)
-    {   
+    {
         werase(a.outWin);
 
         if (a.focusOutput) {
@@ -642,7 +444,7 @@ namespace change_script_lib {
         }
 
         int maxScroll = max(0, (int)a.wrapped.size() - innerH);
-    
+
         if (a.outScroll > maxScroll) {
             a.outScroll = maxScroll;
         }
@@ -656,17 +458,17 @@ namespace change_script_lib {
                 a.outWin, 1, 2,
                 fitText("No output yet. Press Enter to run the selected script.",innerW - 1).c_str()
             );
-        } 
+        }
         else {
             for (int row = 0; row < innerH; ++row) {
                 int idx = a.outScroll + row;
-            
+
                 if (idx >= (int)a.wrapped.size()) {
                     break;
                 }
 
                 mvwaddstr(
-                    a.outWin, 
+                    a.outWin,
                     1 + row, 1,
                     fitText(a.wrapped[idx], innerW).c_str()
                 );
@@ -681,9 +483,9 @@ namespace change_script_lib {
         string left = a.focusOutput
             ? " PgUp/PgDn: scroll  Tab: pane  Enter: run  q: quit "
             : " Enter: run  Tab: pane  r: rescan  a: hidden  q: quit ";
-    
+
         string right;
-    
+
         if (!a.wrapped.empty()) {
             int innerH = max(1, a.outH - 2);
             int first = a.outScroll + 1;
@@ -691,13 +493,13 @@ namespace change_script_lib {
             right += "out " + to_string(first) + "-" + to_string(last) +
                     "/" + to_string(a.wrapped.size()) + "  ";
         }
-        
+
         if (!a.message.empty()) {
             right += a.message + " ";
         }
 
         int rightCols = textWidth(right);
-    
+
         if (rightCols > a.termW) {
             right = fitText(right, a.termW);
             rightCols = textWidth(right);
@@ -709,10 +511,10 @@ namespace change_script_lib {
         clrtoeol();
         attron(A_REVERSE);
         mvaddstr(a.termH - 1, 0, fitText(left, leftCols).c_str());
-    
+
         if (rightCols > 0) {
             mvaddstr(a.termH - 1, a.termW - rightCols, right.c_str());
-        }        
+        }
 
         attroff(A_REVERSE);
         refresh();
@@ -730,7 +532,7 @@ namespace change_script_lib {
         int innerH = max(1, a.outH - 2);
         int maxScroll = max(0, (int)a.wrapped.size() - innerH);
         a.outScroll += delta;
-    
+
         if (a.outScroll < 0) {
             a.outScroll = 0;
         }
@@ -799,7 +601,7 @@ namespace change_script_lib {
         a.scripts = findScripts(a.home, a.includeHidden);
         a.selected = 0;
         a.menuScroll = 0;
-        
+
         for (size_t i = 0; i < a.scripts.size(); ++i) {
             if (a.scripts[i].path == keep) {
                 a.selected = (int)i;
@@ -812,7 +614,7 @@ namespace change_script_lib {
     }
 
     void printList(
-        const string &home, 
+        const string &home,
         bool includeHidden
     ) {
         vector<Script> scripts = findScripts(home, includeHidden);

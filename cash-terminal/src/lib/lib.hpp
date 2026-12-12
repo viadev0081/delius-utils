@@ -1,6 +1,8 @@
 #ifndef CASH_TERMINAL_LIB_HPP
 #define CASH_TERMINAL_LIB_HPP
 
+#pragma once
+
 #if __has_include(<ncursesw/ncurses.h>)
     #include <ncursesw/ncurses.h>
 #else
@@ -156,7 +158,7 @@ struct App {
     bool running = true;
 };
 
-namespace cash_terminal_lib {
+namespace utf8_helpers {
     int utf8Len(unsigned char c);
 
     int charWidth(
@@ -196,6 +198,10 @@ namespace cash_terminal_lib {
         vector<string> &out
     );
 
+   string stripAnsi(const string &in);
+}
+
+namespace cash_terminal_lib {
     string formatMoney(
         long long cents,
         bool withSymbol = true
