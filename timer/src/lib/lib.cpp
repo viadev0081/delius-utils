@@ -41,32 +41,35 @@ namespace timer_lib {
         std::string labels[PAGE_COUNT];
         int totalWidth = 0;
 
+        auto centerX = [width](const std::string& text) {
+            int x = (width - static_cast<int>(text.size())) / 2;
+            return x < 1 ? 1 : x;
+        };
+
         werase(win);
 
-        wattron(win, COLOR_PAIR(1));
+        wattron(win, COLOR_PAIR(0));
         box(win, 0, 0);
 
         const char * title = " Timer ";
-        int titleX = (width - static_cast<int>(strlen(title))) / 2;
+        int titleX = centerX(title);
         mvwaddstr(win, 0, titleX, title);
         wattroff(win, COLOR_PAIR(1));
 
+        const char * pageTitle = "";
         if (page == 0) {
-            printPair(win, 1, (width - 15) / 2, "Main clocks", 1);
-            drawBigClock(win, getSystemTimezone(), 1, 2);
+            pageTitle = "Main clocks";
+            printPair(win, 1, centerX(pageTitle), pageTitle, 0);
+            drawBigClock(win, getSystemTimezone(), 0, 0);
         }
         else if (page == 1) {
-            printPair(win, 1, (width - 15) / 2, "Timer", 1);
+            pageTitle = "Timer";
+            printPair(win, 1, centerX(pageTitle), pageTitle, 0);
         }
         else if (page == 2) {
-            printPair(win, 1, (width - 15) / 2, "Secondsmeter", 1);
+            pageTitle = "Secondsmeter";
+            printPair(win, 1, centerX(pageTitle), pageTitle, 0);
         }
-
-        /*
-        else if (page == 3) {
-            printPair(win, 1, width - 74, "Other logos: ", 2);
-        }
-        */
 
         mvwaddstr(win, height - 2, 1, "Press 'q' to exit");
 
@@ -82,6 +85,7 @@ namespace timer_lib {
         }
 
         int x = (width - totalWidth) / 2;
+        if (x < 1) x = 1;
         int y = height - 2;
 
         for (int i = 0; i < PAGE_COUNT; ++i) {
@@ -138,8 +142,8 @@ namespace timer_lib {
         int clock_pair,
         int info_pair
     ) {
-        clock_pair = 1;
-        info_pair = 2;
+        clock_pair = 0;
+        info_pair = 0;
 
         int height, width;
         getmaxyx(win, height, width);
@@ -184,6 +188,12 @@ namespace timer_lib {
         if (start_x < 1) start_x = 1;
         if (start_y < 2) start_y = 2;
 
+        auto centerInClock = [&](int textWidth) {
+            int x = start_x + (visual_clock_width - textWidth) / 2;
+            if (x < 1) x = 1;
+            return x;
+        };
+
         std::string time_str(time_buf);
         for (int row = 0; row < 5; ++row) {
             std::string line;
@@ -201,11 +211,11 @@ namespace timer_lib {
         }
 
         std::string date_str(date_buf);
-        int date_x = (width - static_cast<int>(date_str.length())) / 2;
+        int date_x = centerInClock(static_cast<int>(date_str.length()));
         printPair(win, start_y + 6, date_x, date_str.c_str(), info_pair);
 
         std::string tz_display = (timezone.empty() ? getSystemTimezone() : timezone) + " (UTC" + offset_str + ")";
-        int tz_x = (width - static_cast<int>(tz_display.length())) / 2;
+        int tz_x = centerInClock(static_cast<int>(tz_display.length()));
         printPair(win, start_y + 7, tz_x, tz_display.c_str(), info_pair);
     }
 }

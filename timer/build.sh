@@ -1,16 +1,16 @@
 #!/usr/bin/bash
 
-SOURCES=(
-    src/main.cpp
-    src/lib/lib.cpp
-)
-
 CXX_FLAGS=(
     -std=c++17
     -O2
     -Wall
     -Wextra
     -I~/dev/timer/lib
+)
+
+SOURCES=(
+    src/main.cpp 
+    src/lib/lib.cpp
 )
 
 function build {

@@ -54,33 +54,37 @@ int main()
     wbkgdset(win, ' ' | COLOR_PAIR(0));
     keypad(win, TRUE);
 
+    wtimeout(win, 100);
+
     int currentPage = 0;
+    time_t lastSecond = std::time(nullptr);
     drawPages(win, currentPage);
 
     bool running = true;
 
     while (running) {
         int key = wgetch(win);
+        bool needRedraw = false;
 
         switch (key) {
             case KEY_LEFT:
                 if (currentPage > 0) {
                     --currentPage;
+                    needRedraw = true;
                 }
             break;
 
             case KEY_RIGHT:
                 if (currentPage < PAGE_COUNT - 1) {
                     ++currentPage;
+                    needRedraw = true;
                 }
             break;
 
-            case KEY_RESIZE: {
-                int newy = (LINES - HEIGHT) / 2;
-                int newx = (COLS - WIDTH) / 2;
-                wresize(win, HEIGHT, WIDTH);
-                mvwin(win, newy, newx);
-            }
+            case KEY_RESIZE:
+                wresize(win, LINES, COLS);
+                mvwin(win, 0, 0);
+                needRedraw = true;
             break;
 
             case 'q':
@@ -89,7 +93,13 @@ int main()
             break;
         }
 
-        if (running) {
+        time_t now = std::time(nullptr);
+        if (now != lastSecond) {
+            lastSecond = now;
+            needRedraw = true;
+        }
+
+        if (running && needRedraw) {
             drawPages(win, currentPage);
         }
     }
