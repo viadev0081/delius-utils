@@ -1,9 +1,13 @@
 #!/usr/bin/bash
 
-mkdir -p ./bin/
-
 function build_programs {
-    gfortran -J ./bin cmd.f95 -o bin/cmd
+    local root
+    root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+    cd "$root" || exit 1
+
+    mkdir -p bin/
+
+    gfortran -J ./bin cmd.f95 -o bin/fcmd
 }
 
 build_programs

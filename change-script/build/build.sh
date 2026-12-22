@@ -15,8 +15,12 @@ CXX_FLAGS=(
 )
 
 function build {
-    cd ~/delius-utils/change-script || exit 1
+    local root
+    root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+    cd "$root" || exit 1
+
     mkdir -p bin/
+
     clang++ "${CXX_FLAGS[@]}" "${SOURCES[@]}" -o bin/cs -lncursesw || exit 1
     bin/cs
 }

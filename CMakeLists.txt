@@ -2,12 +2,20 @@ cmake_minimum_required(VERSION 3.16)
 
 project(delius-utils
     VERSION 1.0.0
-    LANGUAGES CXX
+    LANGUAGES CXX C Fortran
 )
 
+# For C
+set(CMAKE_C_STANDARD 17)
+set(CMAKE_C_STANDARD_REQUIRED ON)
+
+# For C++
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
+
+# For FORTRAN 95
+set(CMAKE_Fortran_FLAGS "${CMAKE_Fortran_FLAGS} -std=gnu")
 
 if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
     set(CMAKE_BUILD_TYPE Release CACHE STRING "Build type" FORCE)
@@ -38,42 +46,42 @@ set_target_properties(cs PROPERTIES
 )
 
 # --- cash-terminal ----------------------------------------------------------
-add_executable(cash_term
+add_executable(ct
     cash-terminal/src/main.cpp
     cash-terminal/src/lib/utf8-helpers.cpp
     cash-terminal/src/lib/lib.cpp
 )
 
-target_include_directories(cash_term PRIVATE
+target_include_directories(ct PRIVATE
     cash-terminal/src
     cash-terminal/src/lib
     ${CURSES_INCLUDE_DIRS}
 )
 
-target_link_libraries(cash_term PRIVATE ${CURSES_LIBRARIES})
+target_link_libraries(ct PRIVATE ${CURSES_LIBRARIES})
 
-set_target_properties(cash_term PROPERTIES
+set_target_properties(ct PROPERTIES
     RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/cash-terminal/bin"
 )
 
 # Ship the runtime data next to the built binary.
-add_custom_command(TARGET cash_term POST_BUILD
+add_custom_command(TARGET ct POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E copy_directory
         "${CMAKE_CURRENT_SOURCE_DIR}/cash-terminal/data"
-        "$<TARGET_FILE_DIR:cash_term>/data"
+        "$<TARGET_FILE_DIR:ct>/data"
     COMMENT "Copying cash-terminal data"
 )
 
 # --- fastfetch-logos --------------------------------------------------------
-add_executable(ff-logos
+add_executable(ffl
     fastfetch-logos/src/main.cpp
 )
 
-target_include_directories(ff-logos PRIVATE fastfetch-logos/src)
-target_link_libraries(ff-logos PRIVATE ${CURSES_LIBRARIES})
-target_include_directories(ff-logos PRIVATE ${CURSES_INCLUDE_DIRS})
+target_include_directories(ffl PRIVATE fastfetch-logos/src)
+target_link_libraries(ffl PRIVATE ${CURSES_LIBRARIES})
+target_include_directories(ffl PRIVATE ${CURSES_INCLUDE_DIRS})
 
-set_target_properties(ff-logos PROPERTIES
+set_target_properties(ffl PROPERTIES
     RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/fastfetch-logos/bin"
 )
 
@@ -90,4 +98,27 @@ target_include_directories(timer PRIVATE ${CURSES_INCLUDE_DIRS})
 
 set_target_properties(timer PROPERTIES
     RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/timer/bin"
+)
+
+# --- arglog -------------------------------------------------------------
+add_executable(arglog
+    arglog/src/main.c
+)
+
+target_include_directories(arglog PRIVATE arglog/src)
+
+set_target_properties(arglog PROPERTIES
+    RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/arglog/bin"
+)
+
+# --- fcmd ----------------------------------------------------------------
+add_executable(fcmd
+    fortran/cmd.f95
+)
+
+target_compile_options(fcmd PRIVATE -std=gnu)
+
+set_target_properties(fcmd PROPERTIES
+    RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/fcmd/bin"
+    Fortran_MODULE_DIRECTORY "${CMAKE_BINARY_DIR}/fcmd/bin"
 )

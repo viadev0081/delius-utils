@@ -20,7 +20,8 @@ function build {
     cd "$root" || exit 1
 
     mkdir -p bin/
-    clang++ "${CXX_FLAGS[@]}" "${SOURCES[@]}" -o bin/cash_term -lncursesw || exit 1
+
+    clang++ "${CXX_FLAGS[@]}" "${SOURCES[@]}" -o bin/ct -lncursesw || exit 1
     bin/cash_term
 }
 

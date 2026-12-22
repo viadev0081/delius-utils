@@ -9,13 +9,17 @@ CXX_FLAGS=(
 )
 
 SOURCES=(
-    src/main.cpp 
+    src/main.cpp
     src/lib/lib.cpp
 )
 
 function build {
-    cd ~/delius-utils/timer || exit 1
+    local root
+    root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+    cd "$root" || exit 1
+
     mkdir -p bin/
+
     clang++ "${CXX_FLAGS[@]}" "${SOURCES[@]}" -o bin/timer -lncursesw || exit 1
     bin/timer
 }
