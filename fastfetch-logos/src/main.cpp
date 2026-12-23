@@ -14,7 +14,7 @@ const int WIDTH = 136;
 const int PAGE_COUNT = 4;
 
 enum ColorPair {
-    PAIR_FRAME  = 1,   // рамка и заголовок окна — белый
+    PAIR_FRAME  = 0,   // рамка и заголовок окна — белый
     PAIR_GARUDA = 2,   // логотип GARUDA — красный
     PAIR_MINT   = 3,   // логотип MINT — зелёный
     PAIR_ARCH   = 4,   // страница Arch — циан
@@ -53,7 +53,7 @@ void drawPage(WINDOW * win, int page)
     wattroff(win, COLOR_PAIR(PAIR_FRAME));
 
     if (page == 0) {
-        printPair(win, 1, 1, "Arch Logos: ", PAIR_ARCH);
+        printPair(win,  1, 1, "Arch Logos: ", PAIR_ARCH);
         printPair(win,  4, 1, "                       ▄                         ", PAIR_ARCH);
         printPair(win,  5, 1, "                      ▟█▙                        ", PAIR_ARCH);
         printPair(win,  6, 1, "                     ▟███▙                                          /\\                 ", PAIR_ARCH);
@@ -76,7 +76,7 @@ void drawPage(WINDOW * win, int page)
         printPair(win, 25, 1, "                                                                                        ", PAIR_ARCH);
     }
     else if (page == 1) {
-        printPair(win, 1, 1, "Void Logos: ", PAIR_VOID);
+        printPair(win,  1, 1, "Void Logos: ", PAIR_VOID);
         printPair(win,  4, 1, "                  █████████████             ", PAIR_VOID);
         printPair(win,  5, 1, "              ████████████████████          ", PAIR_VOID);
         printPair(win,  6, 1, "               █████████████████████        ", PAIR_VOID);
@@ -97,7 +97,7 @@ void drawPage(WINDOW * win, int page)
         printPair(win, 21, 1, "                  █████████                 ", PAIR_VOID);
     }
     else if (page == 2) {
-        printPair(win, 1, 1, "Artix Logos: ", PAIR_ARTIX);
+        printPair(win,  1, 1, "Artix Logos: ", PAIR_ARTIX);
         printPair(win,  4, 1, "                       ▄                                          ▄", PAIR_ARTIX);
         printPair(win,  5, 1, "                      ▟█▙                                        ▟█▙", PAIR_ARTIX);
         printPair(win,  6, 1, "                     ▟███▙                                      ▟███▙", PAIR_ARTIX);
@@ -120,8 +120,7 @@ void drawPage(WINDOW * win, int page)
         printPair(win, 23, 1, "    ▟██▀                          ▀▀██████▙    ▟▛▀                                 ▀▜▙", PAIR_ARTIX);
     }
     else if (page == 3) {
-        printPair(win, 1, 1, "Other logos: ", PAIR_FRAME);
-
+        printPair(win,  1, 1, "Other logos: ", PAIR_FRAME);
         printPair(win,  4, 1, "         ████████████████████████    ", PAIR_GARUDA);
         printPair(win,  5, 1, "        ██                      ██   ", PAIR_GARUDA);
         printPair(win,  6, 1, "       ██           ██           ██  ", PAIR_GARUDA);

@@ -22,7 +22,7 @@ function build {
     mkdir -p bin/
 
     clang++ "${CXX_FLAGS[@]}" "${SOURCES[@]}" -o bin/ct -lncursesw || exit 1
-    bin/cash_term
+    bin/ct
 }
 
 build

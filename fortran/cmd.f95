@@ -231,13 +231,27 @@ contains
         end if
     end function first_name
 
-    ! ---------- команды ----------
+    ! ---------- установка бинарей delius-utils ---------- ! 
+    subroutine install_bins()
+        implicit none 
+        character*512 cmd 
+        integer status
+
+        cmd = './install-bins.sh'
+        call system(trim(cmd), status)
+
+        if (status /= 0) then 
+            print *, 'команда завершилась с ошибкой'
+        end if 
+    end subroutine install_bins
+
+    ! ---------- команды ---------- !
     subroutine cmd_market()
         implicit none
         character*512 cmd
         integer status
 
-        cmd = '~/dev/cash-terminal/bin/cash_term'
+        cmd = 'ct'
         call system(trim(cmd), status)
 
         if (status /= 0) then
@@ -250,7 +264,7 @@ contains
         character*512 cmd
         integer status
 
-        cmd = '~/dev/change-script/bin/cs'
+        cmd = 'cs'
         call system(trim(cmd), status)
 
         if (status /= 0) then
@@ -263,7 +277,7 @@ contains
         character*512 cmd
         integer status
 
-        cmd = '~/dev/fastfetch-logos/bin/ff-logos'
+        cmd = 'ffl'
         call system(trim(cmd), status)
 
         if (status /= 0) then
@@ -271,6 +285,19 @@ contains
         end if
     end subroutine cmd_fastfetch_logos
     
+    subroutine cmd_timer()
+        implicit none 
+        character*512 cmd 
+        integer status 
+
+        cmd = 'timer'
+        call system(trim(cmd), status)
+
+        if (status /= 0) then 
+            print *, 'команда завершилась с ошибкой'
+        end if 
+    end subroutine cmd_timer 
+
     subroutine cmd_pwd()
         character(len=4096) :: cwd
         call get_cwd(cwd)
@@ -476,17 +503,19 @@ contains
     end subroutine cmd_clear_screen
 
     subroutine cmd_help()
-        write (*, '(A)') MAGENTA//'|==========================================================|'//RESET
-        write (*, '(A)') MAGENTA//'| Base commands :                                          |'//RESET
-        write (*, '(A)') MAGENTA//'| 1.help   - output all commands                           |'//RESET
-        write (*, '(A)') MAGENTA//'| 2.calc   - run the calculator                            |'//RESET
-        write (*, '(A)') MAGENTA//'| 3.logo   - output the logo fortran and label `cmd`       |'//RESET
-        write (*, '(A)') MAGENTA//'| 4.editor - editor (logichno blin)                        |'//RESET
-        write (*, '(A)') MAGENTA//'| 5.market - TUI simulator of Пятёрочка on C++             |'//RESET 
-        write (*, '(A)') MAGENTA//'| 6.cs     - TUI changer of scripts on C++                 |'//RESET 
-        write (*, '(A)') MAGENTA//'| 7.ff-logos - TUI program with my kit of FastFetch logos  |'//RESET
-        write (*, '(A)') MAGENTA//'| 8.clear - clear the screen of terminal                   |'//RESET 
-        write (*, '(A)') MAGENTA//'|==========================================================|'//RESET 
+        write (*, '(A)') MAGENTA//'|===========================================================|'//RESET
+        write (*, '(A)') MAGENTA//'| Base commands :                                           |'//RESET
+        write (*, '(A)') MAGENTA//'| 1.help   - output all commands                            |'//RESET
+        write (*, '(A)') MAGENTA//'| 2.calc   - run the calculator                             |'//RESET
+        write (*, '(A)') MAGENTA//'| 3.logo   - output the logo fortran and label `cmd`        |'//RESET
+        write (*, '(A)') MAGENTA//'| 4.editor - editor (logichno blin)                         |'//RESET
+        write (*, '(A)') MAGENTA//'| 5.ct     - TUI simulator of Пятёрочка on C++              |'//RESET 
+        write (*, '(A)') MAGENTA//'| 6.cs     - TUI changer of scripts on C++                  |'//RESET 
+        write (*, '(A)') MAGENTA//'| 7.ffl    - TUI program with my kit of FastFetch logos     |'//RESET
+        write (*, '(A)') MAGENTA//'| 8.timer  - TUI timer, secondsmeter and clocks in 1 app    |'//RESET
+        write (*, '(A)') MAGENTA//'| 9.clear  - clear the screen of terminal                   |'//RESET 
+        write (*, '(A)') MAGENTA//'| 10.exit  - exit fcmd                                      |'//RESET
+        write (*, '(A)') MAGENTA//'|===========================================================|'//RESET 
 
         write (*, '(A)') RESET//''//RESET
         
@@ -499,7 +528,6 @@ contains
         write (*, '(A)') MAGENTA//'| 5.mkdir - create a directory   (mkdir -d <dir>)         |'//RESET
         write (*, '(A)') MAGENTA//'| 6.rm   - remove file/dir      (rm -f <file>|-d <dir>)   |'//RESET
         write (*, '(A)') MAGENTA//'| 7.cat  - output content in file (cat <file>)            |'//RESET
-        write (*, '(A)') MAGENTA//'| 8.exit - exit the shell                                 |'//RESET
         write (*, '(A)') MAGENTA//'|=========================================================|'//RESET
     end subroutine cmd_help
 
@@ -556,6 +584,8 @@ program cmd
     character(len=512) :: command
     integer :: nargs, ios, i
 
+    call install_bins()
+
     write(*, '(A)') 'Welcome to the FortranCMD!'
     write(*, '(A)') 'Type "help" to see the commands.'
 
@@ -581,12 +611,14 @@ program cmd
             call print_fetch()
         case ('editor')
             call editor()
-        case ('market')
+        case ('ct')
             call cmd_market()
         case ('cs')
             call cmd_change_script()
-        case ('ff-logos')
+        case ('ffl')
             call cmd_fastfetch_logos()
+        case ('timer')
+            call cmd_timer()
         case ('clear')
             call cmd_clear_screen()
         case ('ls', 'dir')
@@ -612,3 +644,4 @@ program cmd
 
     print *, 'Bye!'
 end program cmd
+
