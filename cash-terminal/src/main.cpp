@@ -10,6 +10,9 @@
 
 #include "./lib/lib.hpp"
 
+using namespace utf8_helpers;
+using namespace money_and_time_helpers;
+using namespace storage_and_catalog;
 using namespace cash_terminal_lib;
 
 int main(int argc, char **argv)

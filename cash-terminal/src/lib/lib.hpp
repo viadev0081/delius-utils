@@ -201,7 +201,7 @@ namespace utf8_helpers {
    string stripAnsi(const string &in);
 }
 
-namespace cash_terminal_lib {
+namespace money_and_time_helpers {
     string formatMoney(
         long long cents,
         bool withSymbol = true
@@ -216,8 +216,10 @@ namespace cash_terminal_lib {
     string nowDate();
     string dateTimeText();
     string receiptStamp();
+}
 
-    string appRoot(const char *argv0);
+namespace storage_and_catalog {
+    string appRoot(const char *argv0); 
     void initColors();
     void ensureDirs(App &a);
     vector<Product> defaultProducts();
@@ -227,21 +229,27 @@ namespace cash_terminal_lib {
         const string &path,
         const vector<Product> &products
     );
+    
+    void sortProducts(vector<Product> &products);
 
     void initApp(
         App &a,
         const string &rootDir
-    );
+    ); 
 
-    void sortProducts(vector<Product> &products);
     void rebuildCategories(App &a);
     void rebuildVisible(App &a);
     int currentProductIndex(App &a);
 
+    void pushCartLine(
+        App &a,
+        const CartLine &line
+    );
+
     void addProductToCart(
         App &a,
         const Product &p
-    );
+    ); 
 
     void addSelected(App &a);
     void changeCartQty(App &a, int delta);
@@ -251,7 +259,9 @@ namespace cash_terminal_lib {
     long long cartSubtotal(App &a);
     long long cartDiscount(App &a);
     long long cartTotal(App &a);
+}
 
+namespace cash_terminal_lib {
     void closeWindows(App &a);
     void closeModal(App &a);
     bool isModalMode(Mode mode);

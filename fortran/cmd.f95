@@ -591,7 +591,7 @@ program cmd
 
     ! бесконечный цикл
     do while (.true.)
-        write(*, '(A)', advance='no') '$ '
+        write(*, '(A)', advance='no') '(fcmd) -> '
         flush(6)
 
         read(*, '(A)', iostat=ios) line

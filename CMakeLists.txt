@@ -48,8 +48,10 @@ set_target_properties(cs PROPERTIES
 # --- cash-terminal ----------------------------------------------------------
 add_executable(ct
     cash-terminal/src/main.cpp
-    cash-terminal/src/lib/utf8-helpers.cpp
     cash-terminal/src/lib/lib.cpp
+    cash-terminal/src/lib/utf8-helpers.cpp
+    cash-terminal/src/lib/money-and-time-helpers.cpp
+    cash-terminal/src/lib/storage-and-catalog.cpp
 )
 
 target_include_directories(ct PRIVATE

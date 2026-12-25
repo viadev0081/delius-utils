@@ -4,6 +4,8 @@ SOURCES=(
     src/main.cpp
     src/lib/lib.cpp
     src/lib/utf8-helpers.cpp
+    src/lib/money-and-time-helpers.cpp
+    src/lib/storage-and-catalog.cpp
 )
 
 CXX_FLAGS=(
